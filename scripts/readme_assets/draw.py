@@ -1,4 +1,4 @@
-"""SVG primitives: architectural boxes, booktabs rules, polar reticle, and inlined logos."""
+"""Minimal SVG primitives: document wrapper, rounded rects, hairline rules, and inlined logos."""
 
 from __future__ import annotations
 
@@ -42,54 +42,6 @@ def hline(x1: float, x2: float, y: float, stroke: str, width: float = 1.0) -> st
     return f'<line x1="{x1:g}" y1="{yc:g}" x2="{x2:g}" y2="{yc:g}" stroke="{stroke}" stroke-width="{width:g}"/>'
 
 
-def vline(x: float, y1: float, y2: float, stroke: str, width: float = 1.0) -> str:
-    xc = math.floor(x) + 0.5 if width == 1.0 else x
-    return f'<line x1="{xc:g}" y1="{y1:g}" x2="{xc:g}" y2="{y2:g}" stroke="{stroke}" stroke-width="{width:g}"/>'
-
-
-def clipped(w: float, h: float, r: float, body: str) -> str:
-    cid = uid("clip")
-    return f'<clipPath id="{cid}">{rrect(0, 0, w, h, r, "#000")}</clipPath><g clip-path="url(#{cid})">{body}</g>'
-
-
-def ne_arrow(x: float, y: float, size: float, stroke: str, width: float = 1.3) -> str:
-    """Explicit northeast arrow vector path (font-independent)."""
-    return (
-        f'<path d="M{x:g} {y + size:g}L{x + size:g} {y:g}'
-        f'M{x + size * 0.28:g} {y:g}H{x + size:g}V{y + size * 0.72:g}" '
-        f'fill="none" stroke="{stroke}" stroke-width="{width:g}" stroke-linecap="round" stroke-linejoin="round"/>'
-    )
-
-
-def polar_reticle(cx: float, cy: float, r_avatar: float, stroke: str, accent: str) -> str:
-    """Fine scientific polar stereographic + reciprocal-lattice reticle framing the portrait."""
-    r_inner = r_avatar + 7
-    r_outer = r_avatar + 16
-    r_oct = r_avatar + 11.5
-    parts: list[str] = [
-        f'<circle cx="{cx:g}" cy="{cy:g}" r="{r_outer:g}" fill="none" stroke="{stroke}" stroke-width="0.85" stroke-dasharray="2.5 3.5"/>',
-        f'<circle cx="{cx:g}" cy="{cy:g}" r="{r_inner:g}" fill="none" stroke="{stroke}" stroke-width="0.85"/>',
-        (
-            f'<rect x="{cx - r_oct:g}" y="{cy - r_oct:g}" width="{2 * r_oct:g}" height="{2 * r_oct:g}" '
-            f'transform="rotate(45 {cx:g} {cy:g})" fill="none" stroke="{stroke}" stroke-width="0.7" opacity="0.6"/>'
-        ),
-    ]
-    for deg in range(0, 360, 30):
-        rad = math.radians(deg)
-        is_cardinal = deg % 90 == 0
-        r0 = r_avatar + 4
-        r1 = r_avatar + (21 if is_cardinal else 10.5)
-        x0, y0 = cx + r0 * math.cos(rad), cy + r0 * math.sin(rad)
-        x1, y1 = cx + r1 * math.cos(rad), cy + r1 * math.sin(rad)
-        parts.append(
-            f'<line x1="{x0:.2f}" y1="{y0:.2f}" x2="{x1:.2f}" y2="{y1:.2f}" '
-            f'stroke="{stroke}" stroke-width="{0.95 if is_cardinal else 0.75}"/>'
-        )
-        if is_cardinal:
-            parts.append(f'<circle cx="{x1:.2f}" cy="{y1:.2f}" r="1.9" fill="{accent}"/>')
-    return "".join(parts)
-
-
 def _is_dark(hex_: str) -> bool:
     h = hex_.lstrip("#")
     if len(h) == 3:
@@ -99,7 +51,7 @@ def _is_dark(hex_: str) -> bool:
 
 
 def _on_ink(inner: str, fg: str) -> str:
-    """Swap dark fills/strokes for foreground `fg`; vivid brand colours stay as they are."""
+    """Swap dark fills/strokes for foreground `fg`; vivid brand colours stay intact."""
     return re.sub(
         r'(fill|stroke)(="|:)(#[0-9a-fA-F]{3,6})',
         lambda m: f"{m.group(1)}{m.group(2)}{fg if _is_dark(m.group(3)) else m.group(3)}",
@@ -116,9 +68,7 @@ def logo(
     y: float,
     w: float,
     h: float,
-    recolor: dict[str, str] | None = None,
     fg: str | None = None,
-    viewbox: str | None = None,
 ) -> str:
     """Inline scripts/logos/<name>.svg scaled into a box."""
     raw = (LOGOS / f"{name}.svg").read_text(encoding="utf-8")
@@ -130,16 +80,12 @@ def logo(
     inner = m.group(2)
     if "viewBox" not in attrs:
         attrs["viewBox"] = f"0 0 {attrs['width']} {attrs['height']}"
-    if viewbox:
-        attrs["viewBox"] = viewbox
     keep = " ".join(f'{k}="{v}"' for k, v in attrs.items() if k not in _ROOT_ATTR_DROP and not k.startswith("xmlns"))
     prefix = uid("l") + "-"
     for i in set(re.findall(r'\bid="([^"]+)"', inner)):
         inner = re.sub(rf'\bid="{re.escape(i)}"', f'id="{prefix}{i}"', inner)
         inner = inner.replace(f"url(#{i})", f"url(#{prefix}{i})")
         inner = re.sub(rf'href="#{re.escape(i)}"', f'href="#{prefix}{i}"', inner)
-    for old, new in (recolor or {}).items():
-        inner = inner.replace(old, new)
     if fg:
         inner = _on_ink(inner, fg)
     return f'<svg x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" {keep}>{inner}</svg>'
