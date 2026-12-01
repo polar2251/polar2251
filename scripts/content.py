@@ -1,64 +1,77 @@
-"""Content definition for Polar's GitHub profile README. Edit this, then run `uv run scripts/build_assets.py`."""
+"""Content definition for Polar's academic GitHub profile. Edit this, then run `uv run scripts/build_assets.py`."""
 
 USER = "polar2251"
 
-HERO = {
+HEADER = {
+    "eyebrow_l": "PUSAN NATIONAL UNIVERSITY  ·  DATA INTELLIGENCE LAB",
+    "eyebrow_r": "COMPUTATIONAL MATERIALS & AI",
     "name": "Polar",
-    "role": "Huiyeol Lee  ·  Computational Materials & AI Researcher",
-    "intro": (
-        "Integrated B.S./M.S. researcher at Data Intelligence Lab, Pusan National University. "
-        "Exploring machine-learning interatomic potentials, first-principles DFT, and scientific visualization tools."
+    "real_name": "Huiyeol Lee",
+    "role": "Integrated B.S./M.S. Researcher, Dept. of Nano Fusion Technology",
+    "bio": (
+        "Developing machine-learning interatomic potentials, first-principles DFT workflows, "
+        "and publication-grade atomistic visualization software for energy materials."
     ),
 }
 
 # (file stem, label, icon in scripts/logos, primary?)
-BUTTONS = [
-    ("btn-lab", "DI Lab @ PNU", "icon-atom", True),
-    ("btn-atmos", "ATMOS Studio", "python", False),
-    ("btn-software", "Lab Software", "icon-code", False),
-    ("btn-pubs", "Publications", "icon-book", False),
+NAV_TABS = [
+    ("nav-lab", "DI Lab Portal", "icon-atom", True),
+    ("nav-atmos", "ATMOS Studio", "python", False),
+    ("nav-pubs", "Publications", "icon-book", False),
+    ("nav-github", "GitHub @polar2251", "github", False),
 ]
 
-# (file stem, label, icon)
-FOOTER_LINKS = [
-    ("link-github", "GitHub", "github"),
-    ("link-lab", "DI Lab", "icon-globe"),
-    ("link-atmos", "ATMOS", "icon-atom"),
-]
-
-# (file stem, label, icon, palette_key)
-CHIPS = [
-    ("chip-atmos", "Open Source · Python", "python", "glacier"),
-    ("chip-dilab", "Three.js · Cloudflare", "icon-globe", "mint"),
-    ("chip-natcommun", "Nat. Commun. · 2025", "icon-book", "aurora"),
-    ("chip-advsci", "Adv. Sci. · 2025", "icon-book", "aurora"),
-    ("chip-jkaai", "JKAAI · 2026", "icon-book", "aurora"),
-]
-
-# (file stem, title, description, shape_key, palette_key)
-BANDS = [
+PILLARS = [
     (
-        "band-works",
-        "Projects & Research",
-        "Open-source scientific software, interactive lab platforms, and peer-reviewed materials studies.",
-        "hex",
-        "glacier",
+        "I",
+        "Universal MLIP & Active Learning",
+        "Fine-tuning equivariant potentials with first-principles DFT for large-scale MD.",
     ),
     (
-        "band-stack",
-        "Stack & Toolkit",
-        "First-principles simulation engines, GPU atomistic workflows, scientific graphics, and web tooling.",
-        "octa",
-        "mint",
+        "II",
+        "Battery & Interfacial Chemistry",
+        "Dry thick electrode binders, lithium metal anode stabilization, and electrolyte discovery.",
+    ),
+    (
+        "III",
+        "Atomistic Visualization Systems",
+        "Real-time OpenGL 3.3 viewports, Blender Cycles pipelines, and 3D web platforms.",
     ),
 ]
 
-# (bars, title, description, [(label, icon), ...])
-STACK_ROWS = [
+HONORS = [
     (
-        3,
+        "2026.04",
+        "Grand Prize (1st Place, MSIT Award)",
+        "AI Co-Scientist Challenge Korea  ·  Data Intelligence Lab",
+    ),
+    (
+        "2026.01",
+        "Best Poster Presentation Award",
+        "KIM Computational Materials Science Winter Symposium",
+    ),
+    (
+        "2025.12",
+        "Peer-Reviewed Publications (2025–2026)",
+        "Nature Communications, Advanced Science, and JKAAI",
+    ),
+]
+
+# (file stem, label, is_software)
+TAGS = [
+    ("tag-atmos", "OPEN SOURCE · PYTHON", True),
+    ("tag-dilab", "THREE.JS · CLOUDFLARE", True),
+    ("tag-natcommun", "NAT. COMMUN. 2025", False),
+    ("tag-advsci", "ADV. SCI. 2025", False),
+    ("tag-jkaai", "JKAAI 2026", False),
+]
+
+STACK_DOMAINS = [
+    (
+        "04.1",
         "Atomistic & HPC",
-        "Daily engines for DFT, MLIP fine-tuning, and GPU molecular dynamics.",
+        "First-principles DFT, MLIP training, and GPU molecular dynamics.",
         [
             ("VASP (DFT / D3)", "vasp"),
             ("LAMMPS (Kokkos)", "lammps"),
@@ -70,13 +83,13 @@ STACK_ROWS = [
         ],
     ),
     (
-        3,
-        "Scientific & 3D Dev",
-        "Desktop studios, headless raytracing pipelines, and numerical analysis.",
+        "04.2",
+        "Scientific & 3D Studio",
+        "Desktop visualization tools, raytracing engines, and numerical analysis.",
         [
             ("Python", "python"),
             ("PySide6 / Qt", "qt"),
-            ("OpenGL", "opengl"),
+            ("OpenGL 3.3", "opengl"),
             ("Blender Cycles", "blender"),
             ("NumPy / SciPy", "numpy"),
             ("Matplotlib", "matplotlib"),
@@ -84,9 +97,9 @@ STACK_ROWS = [
         ],
     ),
     (
-        3,
-        "Web & AI Agents",
-        "Interactive 3D web platforms, edge backends, and agentic workflows.",
+        "04.3",
+        "Web, Edge & Agents",
+        "Interactive 3D lab portals, edge services, and automated workflows.",
         [
             ("TypeScript / JS", "typescript"),
             ("Three.js", "threedotjs"),
@@ -99,16 +112,7 @@ STACK_ROWS = [
     ),
 ]
 
-HONORS_DESC = "National science AI agent competition and computational materials awards."
-HONORS = [
-    ("2026.04", "1st Place (MSIT Award) · AI Co-Scientist Korea"),
-    ("2026.01", "Best Poster · KIM Comp. Materials Symposium"),
-    ("2025.12", "Published in Nat. Commun. & Adv. Science"),
-]
-
-FOCUS_DESC = "Bridging quantum-level accuracy and autonomous materials discovery."
-FOCUS = [
-    ("MLIP", "Universal potential fine-tuning & active learning"),
-    ("Battery", "Dry electrode binders & Li metal anode interfaces"),
-    ("Studio", "Publication-grade 3D atomistic visualization"),
-]
+COLOPHON = (
+    "POLAR2251  ·  DATA INTELLIGENCE LAB, PUSAN NATIONAL UNIVERSITY",
+    "BUSAN, KR",
+)

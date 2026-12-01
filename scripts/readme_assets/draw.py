@@ -1,4 +1,4 @@
-"""SVG primitives: boxes, pills, clipping, Polar section marks, and inlined logos."""
+"""SVG primitives: architectural boxes, booktabs rules, polar reticle, and inlined logos."""
 
 from __future__ import annotations
 
@@ -6,7 +6,6 @@ import math
 import re
 
 from . import LOGOS
-from .tokens import shape_body
 
 _uid = 0
 
@@ -26,19 +25,26 @@ def svg(width: float, height: float, body: str) -> str:
 
 def rrect(x: float, y: float, w: float, h: float, r: float, fill: str, stroke: str | None = None) -> str:
     if stroke and fill != "none":
-        # Inset by 0.5px so 1px strokes never clip on SVG bounds
         return (
             f'<rect x="{x + 0.5:g}" y="{y + 0.5:g}" width="{w - 1:g}" height="{h - 1:g}" '
             f'rx="{max(0, r - 0.5):g}" fill="{fill}" stroke="{stroke}"/>'
         )
-    s = f' stroke="{stroke}"' if stroke else ""
-    return f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" rx="{r:g}" fill="{fill}"{s}/>'
+    if stroke and fill == "none":
+        return (
+            f'<rect x="{x + 0.5:g}" y="{y + 0.5:g}" width="{w - 1:g}" height="{h - 1:g}" '
+            f'rx="{max(0, r - 0.5):g}" fill="none" stroke="{stroke}"/>'
+        )
+    return f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" rx="{r:g}" fill="{fill}"/>'
 
 
-def pill(x: float, y: float, w: float, h: float, fill: str, stroke: str | None = None) -> str:
-    if stroke:
-        return rrect(x, y, w, h, h / 2, fill, stroke)
-    return rrect(x, y, w, h, h / 2, fill)
+def hline(x1: float, x2: float, y: float, stroke: str, width: float = 1.0) -> str:
+    yc = math.floor(y) + 0.5 if width == 1.0 else y
+    return f'<line x1="{x1:g}" y1="{yc:g}" x2="{x2:g}" y2="{yc:g}" stroke="{stroke}" stroke-width="{width:g}"/>'
+
+
+def vline(x: float, y1: float, y2: float, stroke: str, width: float = 1.0) -> str:
+    xc = math.floor(x) + 0.5 if width == 1.0 else x
+    return f'<line x1="{xc:g}" y1="{y1:g}" x2="{xc:g}" y2="{y2:g}" stroke="{stroke}" stroke-width="{width:g}"/>'
 
 
 def clipped(w: float, h: float, r: float, body: str) -> str:
@@ -46,22 +52,42 @@ def clipped(w: float, h: float, r: float, body: str) -> str:
     return f'<clipPath id="{cid}">{rrect(0, 0, w, h, r, "#000")}</clipPath><g clip-path="url(#{cid})">{body}</g>'
 
 
-def mark(kind: str, cx: float, cy: float, size: float, fill: str, rotate: float = 0, opacity: float = 1.0) -> str:
-    """A Polar section shape centred at (cx, cy)."""
-    op = f' opacity="{opacity:g}"' if opacity < 1.0 else ""
+def ne_arrow(x: float, y: float, size: float, stroke: str, width: float = 1.3) -> str:
+    """Explicit northeast arrow vector path (font-independent)."""
     return (
-        f'<g transform="translate({cx:g} {cy:g}) rotate({rotate:g}) scale({size / 100:g}) translate(-50 -50)"{op}>'
-        f"{shape_body(kind, fill)}</g>"
+        f'<path d="M{x:g} {y + size:g}L{x + size:g} {y:g}'
+        f'M{x + size * 0.28:g} {y:g}H{x + size:g}V{y + size * 0.72:g}" '
+        f'fill="none" stroke="{stroke}" stroke-width="{width:g}" stroke-linecap="round" stroke-linejoin="round"/>'
     )
 
 
-def star(cx: float, cy: float, r: float, fill: str) -> str:
-    pts = []
-    for i in range(10):
-        rad = r if i % 2 == 0 else r * 0.45
-        a = -math.pi / 2 + i * math.pi / 5
-        pts.append(f"{cx + rad * math.cos(a):.2f},{cy + rad * math.sin(a):.2f}")
-    return f'<polygon points="{" ".join(pts)}" fill="{fill}"/>'
+def polar_reticle(cx: float, cy: float, r_avatar: float, stroke: str, accent: str) -> str:
+    """Fine scientific polar stereographic + reciprocal-lattice reticle framing the portrait."""
+    r_inner = r_avatar + 7
+    r_outer = r_avatar + 16
+    r_oct = r_avatar + 11.5
+    parts: list[str] = [
+        f'<circle cx="{cx:g}" cy="{cy:g}" r="{r_outer:g}" fill="none" stroke="{stroke}" stroke-width="0.85" stroke-dasharray="2.5 3.5"/>',
+        f'<circle cx="{cx:g}" cy="{cy:g}" r="{r_inner:g}" fill="none" stroke="{stroke}" stroke-width="0.85"/>',
+        (
+            f'<rect x="{cx - r_oct:g}" y="{cy - r_oct:g}" width="{2 * r_oct:g}" height="{2 * r_oct:g}" '
+            f'transform="rotate(45 {cx:g} {cy:g})" fill="none" stroke="{stroke}" stroke-width="0.7" opacity="0.6"/>'
+        ),
+    ]
+    for deg in range(0, 360, 30):
+        rad = math.radians(deg)
+        is_cardinal = deg % 90 == 0
+        r0 = r_avatar + 4
+        r1 = r_avatar + (21 if is_cardinal else 10.5)
+        x0, y0 = cx + r0 * math.cos(rad), cy + r0 * math.sin(rad)
+        x1, y1 = cx + r1 * math.cos(rad), cy + r1 * math.sin(rad)
+        parts.append(
+            f'<line x1="{x0:.2f}" y1="{y0:.2f}" x2="{x1:.2f}" y2="{y1:.2f}" '
+            f'stroke="{stroke}" stroke-width="{0.95 if is_cardinal else 0.75}"/>'
+        )
+        if is_cardinal:
+            parts.append(f'<circle cx="{x1:.2f}" cy="{y1:.2f}" r="1.9" fill="{accent}"/>')
+    return "".join(parts)
 
 
 def _is_dark(hex_: str) -> bool:

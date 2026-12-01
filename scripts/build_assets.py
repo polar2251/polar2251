@@ -22,49 +22,46 @@ def write(name: str, svg: str) -> None:
     print(f"  {name}")
 
 
-def build_theme(theme: Theme, suffix: str, stars: int, avatar_path, avatar_mime: str) -> None:
-    badges = [
-        ("DI Lab @ PNU", "icon-atom"),
-        ("3 Publications", "icon-book"),
-        ("MSIT Grand Prize", "icon-trophy"),
+def build_theme(theme: Theme, suffix: str, repo_count: int, stars: int, avatar_path, avatar_mime: str) -> None:
+    meta_items = [
+        ("RESEARCH", "DFT · MLIP · Battery"),
+        ("OUTPUT", "3 Papers · ATMOS"),
+        ("HONORS", f"{stars:,} Stars" if stars >= 5 else "MSIT Grand Prize"),
     ]
-    if stars >= 5:
-        badges.append((f"{stars:,} stars", "star"))
 
     write(
-        f"hero{suffix}.svg",
-        c.hero(theme, **content.HERO, badges=badges, avatar=avatar_path, avatar_mime=avatar_mime),
+        f"header{suffix}.svg",
+        c.header_dossier(theme, **content.HEADER, meta_items=meta_items, avatar=avatar_path, avatar_mime=avatar_mime),
     )
-    write(f"signature{suffix}.svg", c.signature(theme))
 
-    for stem, label, icon, primary in content.BUTTONS:
-        write(f"{stem}{suffix}.svg", c.link_button(theme, label, icon, primary))
+    for stem, label, icon, primary in content.NAV_TABS:
+        write(f"{stem}{suffix}.svg", c.nav_tab(theme, label, icon, primary))
 
-    for stem, label, icon in content.FOOTER_LINKS:
-        write(f"{stem}{suffix}.svg", c.footer_link(theme, label, icon))
+    pw = (W - 12) / 2
+    pillars_svg, honors_svg = c.overview_pair(theme, content.PILLARS, content.HONORS, pw)
+    write(f"overview-pillars{suffix}.svg", pillars_svg)
+    write(f"overview-honors{suffix}.svg", honors_svg)
 
-    for stem, label, icon, pal in content.CHIPS:
-        write(f"{stem}{suffix}.svg", c.badge_chip(theme, label, icon, pal))
-
-    for stem, title, desc, shape_key, pal in content.BANDS:
-        write(f"{stem}{suffix}.svg", c.band(theme, title, desc, shape_key, pal))
-
-    for idx, (bars, title, desc, chips) in enumerate(content.STACK_ROWS, start=1):
-        write(f"stack-{idx}{suffix}.svg", c.skills_row(theme, bars, title, desc, chips))
-
-    pw = (W - 8) / 2
-    inset_w = pw - 40
-    honors_pv = c.honors_preview(theme, content.HONORS, inset_w)
-    focus_pv = c.focus_preview(theme, content.FOCUS, inset_w)
-    ph = max(
-        c.panel_height(content.HONORS_DESC, honors_pv[1], pw),
-        c.panel_height(content.FOCUS_DESC, focus_pv[1], pw),
-    )
-    write(f"panel-honors{suffix}.svg", c.panel(theme, "Honors", content.HONORS_DESC, "star", "ice", honors_pv, pw, ph))
     write(
-        f"panel-focus{suffix}.svg",
-        c.panel(theme, "Research Focus", content.FOCUS_DESC, "orbit", "aurora", focus_pv, pw, ph),
+        f"sec-works{suffix}.svg",
+        c.section_header(theme, "03", "Software & Publications", "OPEN-SOURCE & PEER-REVIEWED"),
     )
+
+    for stem, label, is_sw in content.TAGS:
+        write(f"{stem}{suffix}.svg", c.work_tag(theme, label, is_sw))
+
+    write(
+        f"stack{suffix}.svg",
+        c.stack_matrix(
+            theme,
+            "04",
+            "Computational & Engineering Environment",
+            "SIMULATION · GRAPHICS · CLOUD",
+            content.STACK_DOMAINS,
+        ),
+    )
+
+    write(f"colophon{suffix}.svg", c.colophon(theme, *content.COLOPHON))
 
 
 def main() -> None:
@@ -78,8 +75,8 @@ def main() -> None:
     avatar_mime = detect_image_mime(avatar_path.read_bytes())
     print(f"stars: {total} across {repo_count} public repos / avatar: {avatar_mime}")
 
-    build_theme(LIGHT, "", total, avatar_path, avatar_mime)
-    build_theme(DARK, "-dark", total, avatar_path, avatar_mime)
+    build_theme(LIGHT, "", repo_count, total, avatar_path, avatar_mime)
+    build_theme(DARK, "-dark", repo_count, total, avatar_path, avatar_mime)
 
 
 if __name__ == "__main__":
